@@ -26,6 +26,7 @@ def convert_melody_events(events: list[MelodyEvent]) -> ConversionResult:
                     octave=0,
                     harmonica=None,
                     is_rest=True,
+                    time_signature=event.time_signature,
                 )
             )
             continue
@@ -52,6 +53,8 @@ def convert_melody_events(events: list[MelodyEvent]) -> ConversionResult:
                 octave=jianpu.octave,
                 harmonica=harmonica,
                 is_rest=False,
+                tie_type=event.tie_type,
+                time_signature=event.time_signature,
             )
         )
 

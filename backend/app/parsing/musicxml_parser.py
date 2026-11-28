@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from music21 import chord, converter, note
+from music21 import chord, converter, meter, note
 
 from app.models import MelodyEvent
 
@@ -18,6 +18,9 @@ def parse_musicxml(path: Path) -> list[MelodyEvent]:
         if isinstance(item, chord.Chord):
             raise ValueError("Only single-line melody MusicXML is supported")
 
+        signature = item.getContextByClass(meter.TimeSignature)
+        time_signature = signature.ratioString if signature is not None else None
+
         if isinstance(item, note.Rest):
             events.append(
                 MelodyEvent(
@@ -27,6 +30,7 @@ def parse_musicxml(path: Path) -> list[MelodyEvent]:
                     midi_pitch=None,
                     source_name=None,
                     is_rest=True,
+                    time_signature=time_signature,
                 )
             )
             continue
@@ -41,6 +45,7 @@ def parse_musicxml(path: Path) -> list[MelodyEvent]:
                     source_name=item.pitch.nameWithOctave,
                     is_rest=False,
                     tie_type=item.tie.type if item.tie else None,
+                    time_signature=time_signature,
                 )
             )
 

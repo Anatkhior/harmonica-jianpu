@@ -9,6 +9,8 @@ export type JianpuEvent = {
   measure: number;
   beat: number;
   durationQuarter: number;
+  timeSignature?: string | null;
+  tieType?: string | null;
   symbol: string;
   octave: number;
   isRest: boolean;

@@ -147,47 +147,178 @@ input {
   text-align: center;
 }
 
-.measure-list {
-  display: grid;
+.jianpu-heading {
+  display: flex;
+  align-items: baseline;
   gap: 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.jianpu-heading strong {
+  white-space: nowrap;
+}
+
+.jianpu-heading span,
+.measure-number {
+  color: #6c777d;
+  font-size: 13px;
 }
 
 .measure {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: flex-start;
-  padding-bottom: 10px;
+  --note-width: clamp(2rem, 8vw, 3rem);
+  --tie-height: calc(var(--tie-space) * 0.62rem);
+  --high-dot-height: calc(var(--octave-high) * 0.26rem);
+  --low-dot-height: calc(var(--octave-low) * 0.26rem);
+  --underline-height: calc(var(--rhythm-lines) * 0.21rem);
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 0 10px;
   border-bottom: 1px solid #edf1ef;
 }
 
 .measure-number {
-  min-width: 64px;
-  color: #6c777d;
-  font-size: 13px;
-  line-height: 34px;
+  padding-top: calc(var(--tie-height) + var(--high-dot-height) + 0.25rem);
+  white-space: nowrap;
+}
+
+.measure-meter {
+  display: block;
+  margin-top: 2px;
+  color: #172026;
+  font-weight: 600;
+}
+
+.measure-notes,
+.jianpu-beat {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.jianpu-beat {
+  max-width: 100%;
 }
 
 .note-cell {
-  display: inline-grid;
-  min-width: 64px;
-  max-width: 112px;
-  min-height: 54px;
-  padding: 6px 8px;
-  place-items: center;
-  border: 1px solid #d9e2dd;
-  border-radius: 8px;
+  position: relative;
+  display: flex;
   text-align: center;
 }
 
-.jianpu-symbol {
+.jianpu-note {
+  width: var(--note-width);
+}
+
+.jianpu-notation {
+  display: grid;
+  grid-template-rows:
+    var(--tie-height) var(--high-dot-height) 1.65rem
+    var(--underline-height) var(--low-dot-height);
+}
+
+.jianpu-tie {
+  position: absolute;
+  top: 1px;
+  height: 0.45rem;
+  border-top: 1px solid currentColor;
+}
+
+.jianpu-tie-in {
+  left: 0;
+  width: calc(var(--note-width) / 2);
+  border-top-right-radius: 100%;
+}
+
+.jianpu-tie-out {
+  right: 0;
+  left: calc(var(--note-width) / 2);
+  border-top-left-radius: 100%;
+}
+
+.jianpu-octave {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.jianpu-octave-high {
+  grid-row: 2;
+  justify-content: flex-end;
+}
+
+.jianpu-octave-low {
+  grid-row: 5;
+  padding-top: 1px;
+}
+
+.jianpu-octave i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.jianpu-symbol,
+.jianpu-extension {
   font-size: 20px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.65rem;
+}
+
+.jianpu-symbol {
+  grid-row: 3;
+}
+
+.jianpu-digit {
+  position: relative;
+}
+
+.jianpu-accidental,
+.jianpu-augmentation {
+  position: absolute;
+  font-size: 13px;
+}
+
+.jianpu-accidental {
+  right: 100%;
+  margin-right: 1px;
+}
+
+.jianpu-augmentation {
+  left: 100%;
+  margin-left: 1px;
+}
+
+.jianpu-underlines {
+  display: flex;
+  grid-row: 4;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jianpu-underline {
+  height: 1px;
+  background: currentColor;
+}
+
+.jianpu-extension {
+  width: 1.2rem;
+  padding-top: calc(var(--tie-height) + var(--high-dot-height));
+}
+
+.jianpu-duration {
+  display: block;
+  color: #526168;
+  font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .harmonica-label {
-  margin-top: 2px;
+  display: block;
+  margin-top: 4px;
   color: #526168;
   font-size: 12px;
   line-height: 1.2;

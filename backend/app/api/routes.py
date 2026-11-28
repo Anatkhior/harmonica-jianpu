@@ -87,6 +87,8 @@ def _serialize_conversion_result(
                 "measure": event.measure,
                 "beat": event.beat,
                 "durationQuarter": event.duration_quarter,
+                "timeSignature": event.time_signature,
+                "tieType": event.tie_type,
                 "symbol": event.symbol,
                 "octave": event.octave,
                 "isRest": event.is_rest,

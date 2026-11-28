@@ -38,6 +38,9 @@ def test_convert_musicxml_endpoint():
     assert body["warnings"] == []
     assert [event["symbol"] for event in body["events"][:4]] == ["1", "2", "3", "4"]
     assert body["events"][0]["durationQuarter"] == 1.0
+    assert [event["offsetQuarter"] for event in body["events"]] == [0, 1, 2, 3]
+    assert [event["measureOffsetQuarter"] for event in body["events"]] == [0, 0, 0, 0]
+    assert [event["midiPitch"] for event in body["events"]] == [60, 62, 64, 65]
     assert body["events"][0]["timeSignature"] == "4/4"
     assert body["events"][0]["isRest"] is False
     assert body["events"][0]["harmonica"]["label"] == "1吹"
@@ -49,6 +52,7 @@ def test_convert_preserves_compound_beats_and_ties_across_measures():
       <part id="P1">
         <measure number="1">
           <attributes><divisions>2</divisions><time><beats>6</beats><beat-type>8</beat-type></time></attributes>
+          <direction><sound tempo="84"/></direction>
           <note><rest/><duration>3</duration><type>quarter</type><dot/></note>
           <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>eighth</type></note>
           <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><tie type="start"/><type>quarter</type></note>
@@ -58,6 +62,7 @@ def test_convert_preserves_compound_beats_and_ties_across_measures():
         </measure>
         <measure number="3">
           <attributes><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+          <direction><sound tempo="72"/></direction>
           <note><rest measure="yes"/><duration>4</duration></note>
         </measure>
       </part>
@@ -68,6 +73,11 @@ def test_convert_preserves_compound_beats_and_ties_across_measures():
 
     assert response.status_code == 200
     events = response.json()["events"]
+    assert response.json()["tempoChanges"] == [
+        {"offsetQuarter": 0, "bpm": 84},
+        {"offsetQuarter": 6, "bpm": 72},
+    ]
+    assert [event["measureOffsetQuarter"] for event in events] == [0, 0, 0, 3, 6]
     assert [event["timeSignature"] for event in events] == ["6/8", "6/8", "6/8", "6/8", "2/4"]
     assert [event["beat"] for event in events] == pytest.approx([1, 2, 7 / 3, 1, 1])
     assert [event["tieType"] for event in events] == [None, None, "start", "stop", None]

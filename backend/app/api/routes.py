@@ -8,7 +8,7 @@ from app.omr.config import load_omr_settings
 from app.omr.errors import OMRError
 from app.omr.service import OMRTranscriptionResult, transcribe_score_to_musicxml
 from app.omr.validation import OMR_SUFFIXES
-from app.parsing.musicxml_parser import parse_musicxml
+from app.parsing.musicxml_parser import TempoChange, parse_musicxml_score
 
 router = APIRouter()
 
@@ -67,26 +67,34 @@ def _convert_musicxml_path(
     omr: OMRTranscriptionResult | None,
 ) -> dict[str, object]:
     try:
-        melody = parse_musicxml(path)
-        result = convert_melody_events(melody)
+        score = parse_musicxml_score(path)
+        result = convert_melody_events(score.events)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    return _serialize_conversion_result(result, source_type, omr)
+    return _serialize_conversion_result(result, source_type, omr, score.tempo_changes)
 
 
 def _serialize_conversion_result(
     result: ConversionResult,
     source_type: str,
     omr: OMRTranscriptionResult | None,
+    tempo_changes: list[TempoChange],
 ) -> dict[str, object]:
     response: dict[str, object] = {
         "sourceType": source_type,
+        "tempoChanges": [
+            {"offsetQuarter": change.offset_quarter, "bpm": change.bpm}
+            for change in tempo_changes
+        ],
         "events": [
             {
                 "measure": event.measure,
                 "beat": event.beat,
                 "durationQuarter": event.duration_quarter,
+                "offsetQuarter": event.offset_quarter,
+                "measureOffsetQuarter": event.measure_offset_quarter,
+                "midiPitch": event.midi_pitch,
                 "timeSignature": event.time_signature,
                 "tieType": event.tie_type,
                 "symbol": event.symbol,

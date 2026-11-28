@@ -12,6 +12,8 @@ class MelodyEvent:
     tie_type: str | None = None
     voice: str | None = None
     time_signature: str | None = None
+    offset_quarter: float | None = None
+    measure_offset_quarter: float | None = None
 
 
 @dataclass(frozen=True)
@@ -33,3 +35,6 @@ class JianpuEvent:
     is_rest: bool = False
     tie_type: str | None = None
     time_signature: str | None = None
+    midi_pitch: int | None = None
+    offset_quarter: float | None = None
+    measure_offset_quarter: float | None = None

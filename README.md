@@ -16,6 +16,7 @@ The first version focuses on a reliable core workflow:
 - Render output as `1=C` jianpu for C chromatic harmonica practice.
 - Add 12-hole C chromatic harmonica hole, breath, and slide hints.
 - Preview MusicXML source scores beside the generated jianpu for checking.
+- Audition the melody with local chromatic harmonica samples, slow it down, and loop selected measures.
 
 Out of scope for the first version:
 
@@ -24,18 +25,18 @@ Out of scope for the first version:
 - Advanced fingering optimization across complex passages.
 - Commercial deployment or paid usage.
 
-## Planned Architecture
+## Architecture
 
 - Frontend: React + TypeScript.
 - Backend: FastAPI + Python.
-- Score parsing: MusicXML via `music21` first, with `partitura` as a possible alternative.
+- Score parsing: MusicXML via `music21`.
 - Score preview: OpenSheetMusicDisplay.
 - Optional OMR: local Audiveris CLI as a preprocessing stage that exports MusicXML.
 - Core project logic: normalized note events, jianpu rendering, and 12-hole C chromatic harmonica mapping.
 
 ## Chinese Summary
 
-Harmonica Jianpu 是一个面向 12 孔 C 调半音阶口琴初学者的五线谱转简谱工具。项目第一版会优先支持 MusicXML/MXL 单旋律乐谱，并生成固定 `1=C` 的简谱，同时提供孔位、吹吸和按键提示。PDF/图片五线谱会作为后续可选 OMR 流程接入，并保留人工校对环节。
+Harmonica Jianpu 是一个面向 12 孔 C 调半音阶口琴初学者的五线谱转简谱工具。它支持 MusicXML/MXL 单旋律乐谱，生成固定 `1=C` 的简谱，并提供孔位、吹吸和按键提示。安装并配置 Audiveris 后，也可以上传清晰的单旋律 PDF 和图片，识别结果需要人工校对。
 
 ## Development
 
@@ -60,7 +61,7 @@ Frontend setup:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -109,9 +110,12 @@ Manual smoke test:
 2. Open `http://127.0.0.1:5173`.
 3. Upload `backend/tests/fixtures/c_major_scale.musicxml`.
 4. Confirm that the score preview renders, the jianpu starts with `1 2 3 4`, harmonica hints start with `1吹 1吸 2吹 2吸`, and no warnings are shown.
+5. Select **口琴试听** and check that the current note and fingering are highlighted as the melody plays.
 
 ## License
 
 This project is licensed under the Apache License 2.0.
+
+The chromatic harmonica samples are provided under CC0 1.0. See the [sample credits](frontend/src/assets/harmonica/README.md).
 
 Optional OMR tools such as Audiveris or homr may use different licenses, including AGPL-3.0. If those tools are enabled, their license requirements must be followed separately.

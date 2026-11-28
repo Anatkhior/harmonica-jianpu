@@ -9,6 +9,9 @@ export type JianpuEvent = {
   measure: number;
   beat: number;
   durationQuarter: number;
+  offsetQuarter?: number | null;
+  measureOffsetQuarter?: number | null;
+  midiPitch?: number | null;
   timeSignature?: string | null;
   tieType?: string | null;
   symbol: string;
@@ -26,6 +29,7 @@ export type OmrMetadata = {
 export type ConversionResponse = {
   events: JianpuEvent[];
   warnings: string[];
+  tempoChanges?: { offsetQuarter: number; bpm: number }[];
   sourceType?: "musicxml" | "omr";
   omr?: OmrMetadata;
 };

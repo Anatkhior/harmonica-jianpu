@@ -16,6 +16,7 @@ Harmonica Jianpu 是一款面向半音阶口琴初学者的网页工具。它可
 - 输出固定为 `1=C` 的简谱，供 C 调半音阶口琴练习使用。
 - 标注 12 孔 C 调半音阶口琴的孔位、吹吸方式和按键提示。
 - 在生成的简谱旁预览 MusicXML 原谱，方便对照检查。
+- 用本地半音阶口琴录音采样试听简谱，调慢速度，并循环练习选定的小节。
 
 以下内容暂不纳入首个版本：
 
@@ -24,18 +25,18 @@ Harmonica Jianpu 是一款面向半音阶口琴初学者的网页工具。它可
 - 为复杂乐段自动选择更合适的孔位。
 - 商业部署或付费使用场景。
 
-## 规划中的技术架构
+## 技术架构
 
 - 前端：React + TypeScript。
 - 后端：FastAPI + Python。
-- 乐谱解析：先使用 `music21` 处理 MusicXML，后续可能考虑 `partitura`。
+- 乐谱解析：使用 `music21` 处理 MusicXML。
 - 乐谱预览：OpenSheetMusicDisplay。
 - 可选的 OMR：调用本地 Audiveris 命令行工具，将输入文件预处理为 MusicXML。
 - 项目核心逻辑：统一音符事件格式、生成简谱，并映射 12 孔 C 调半音阶口琴孔位。
 
 ## 项目简介
 
-Harmonica Jianpu 是一款为 12 孔 C 调半音阶口琴初学者准备的五线谱转简谱工具。现阶段优先支持 MusicXML/MXL 格式的单旋律乐谱，生成固定为 `1=C` 的简谱，同时给出孔位、吹吸和按键提示。PDF 和图片五线谱可通过后续接入的 OMR 流程处理，但识别结果仍需人工校对。
+Harmonica Jianpu 是一款为 12 孔 C 调半音阶口琴初学者准备的五线谱转简谱工具。它支持 MusicXML/MXL 单旋律乐谱，生成固定为 `1=C` 的简谱，并给出孔位、吹吸和按键提示。安装并配置 Audiveris 后，也可以上传清晰的单旋律 PDF 和图片，识别结果需要人工校对。
 
 ## 开发环境
 
@@ -60,7 +61,7 @@ uvicorn app.main:app --reload
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -109,9 +110,12 @@ npm run build
 2. 打开 `http://127.0.0.1:5173`。
 3. 上传 `backend/tests/fixtures/c_major_scale.musicxml`。
 4. 确认左侧能显示原谱；右侧简谱以 `1 2 3 4` 开头，口琴提示以 `1吹 1吸 2吹 2吸` 开头，并且没有出现警告。
+5. 点击 **口琴试听**，确认绿色高亮随播放切换到当前音符和指法。
 
 ## 许可证
 
 本项目采用 Apache License 2.0 许可证。
+
+口琴采样采用 CC0 1.0 授权。详见[采样来源](frontend/src/assets/harmonica/README.md)。
 
 Audiveris、homr 等可选 OMR 工具可能采用其他许可证，其中包括 AGPL-3.0。启用这些工具时，请另行遵守相应的许可证要求。

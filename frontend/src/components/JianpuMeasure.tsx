@@ -5,6 +5,7 @@ import type { JianpuEvent } from "../types";
 
 type MeasureProps = {
   events: JianpuEvent[];
+  playing?: JianpuEvent;
   timeSignature?: string;
 };
 
@@ -39,10 +40,12 @@ function JianpuNote({
   note,
   previous,
   next,
+  playing,
 }: {
   note: NotatedEvent;
   previous?: NotatedEvent;
   next?: NotatedEvent;
+  playing: boolean;
 }) {
   const { event, rhythm } = note;
   const tiedFromPrevious = event.tieType === "stop" || event.tieType === "continue";
@@ -53,7 +56,7 @@ function JianpuNote({
   const duration = quarterLengthText(event.durationQuarter);
 
   return (
-    <span className="note-cell">
+    <span className="note-cell" aria-current={playing ? "true" : undefined}>
       <span className="jianpu-note">
         <span
           className="jianpu-notation"
@@ -101,7 +104,7 @@ function JianpuNote({
   );
 }
 
-export function JianpuMeasure({ events, timeSignature }: MeasureProps) {
+export function JianpuMeasure({ events, playing, timeSignature }: MeasureProps) {
   const notes = events.map((event) => ({ event, rhythm: jianpuRhythm(event.durationQuarter) }));
   const beats = groupByBeat(notes);
   const layout = {
@@ -126,6 +129,7 @@ export function JianpuMeasure({ events, timeSignature }: MeasureProps) {
                 note={note}
                 previous={beat[noteIndex - 1]}
                 next={beat[noteIndex + 1]}
+                playing={note.event === playing}
               />
             ))}
           </span>

@@ -1,32 +1,34 @@
+import { useState } from "react";
+
 import type { ConversionResponse, JianpuEvent } from "../types";
+import { JianpuMeasure } from "./JianpuMeasure";
+import { PracticePlayer } from "./PracticePlayer";
 
 type ConversionResultProps = {
   result: ConversionResponse | null;
 };
 
-function octaveMarks(octave: number) {
-  if (octave === 0) {
-    return "";
-  }
-
-  const mark = octave > 0 ? "·" : ".";
-  return mark.repeat(Math.abs(octave));
-}
-
 function groupByMeasure(events: JianpuEvent[]) {
-  return events.reduce<Record<number, JianpuEvent[]>>((groups, event) => {
-    groups[event.measure] = groups[event.measure] ?? [];
-    groups[event.measure].push(event);
-    return groups;
-  }, {});
+  const grouped = new Map<number, JianpuEvent[]>();
+  for (const event of events) {
+    const measure = grouped.get(event.measure);
+    if (measure) {
+      measure.push(event);
+    } else {
+      grouped.set(event.measure, [event]);
+    }
+  }
+  return Array.from(grouped.values());
 }
 
 export function ConversionResult({ result }: ConversionResultProps) {
+  const [activeNote, setActiveNote] = useState<number | null>(null);
   if (!result) {
     return <div className="empty-state">上传 MusicXML 后显示转换结果</div>;
   }
 
-  const grouped = groupByMeasure(result.events);
+  const measures = groupByMeasure(result.events);
+  const playing = activeNote === null ? undefined : result.events[activeNote];
 
   return (
     <>
@@ -40,22 +42,29 @@ export function ConversionResult({ result }: ConversionResultProps) {
         </ul>
       ) : null}
 
-      <div className="measure-list">
-        {Object.entries(grouped).map(([measure, events]) => (
-          <div className="measure" key={measure}>
-            <span className="measure-number">第 {measure} 小节</span>
-            {events.map((event, index) => (
-              <span className="note-cell" key={`${measure}-${event.beat}-${index}`}>
-                <span className="jianpu-symbol">
-                  {event.symbol}
-                  {octaveMarks(event.octave)}
-                </span>
-                <span className="harmonica-label">{event.harmonica?.label ?? "-"}</span>
-              </span>
-            ))}
+      {measures.length > 0 && (
+        <>
+          <PracticePlayer result={result} onNote={setActiveNote} />
+          <div className="jianpu-heading">
+            <strong>1=C</strong>
+            <span>数字下的一条线表示八分音符，两条线表示十六分音符。右点是附点，横线表示延音。</span>
           </div>
-        ))}
-      </div>
+          <div className="measure-list">
+            {measures.map((events, index) => {
+              const signature = events[0].timeSignature;
+              const previousSignature = measures[index - 1]?.[0].timeSignature;
+              return (
+                <JianpuMeasure
+                  key={events[0].measure}
+                  events={events}
+                  playing={playing}
+                  timeSignature={signature && signature !== previousSignature ? signature : undefined}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
     </>
   );
 }

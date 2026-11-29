@@ -5,6 +5,7 @@ build/
 .vite/
 .next/
 coverage/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -18,6 +19,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+*.whl
 .venv/
 venv/
 env/
@@ -34,6 +36,8 @@ tmp/
 temp/
 *.mid
 *.midi
+*.mp3
+*.omr
 
 # Local planning notes not pushed to GitHub yet
 docs/superpowers/specs/*.md
